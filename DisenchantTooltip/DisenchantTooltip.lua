@@ -53,9 +53,10 @@ local function Snapshot()
 	return counts, names
 end
 
-local function NewPending(name)
+-- cast = the cast's GUID: tells this cast from another Disenchant pressed while it runs
+local function NewPending(name, cast)
 	local counts, names = Snapshot()
-	pending = { time = GetTime(), name = name, before = counts, names = names }
+	pending = { time = GetTime(), name = name, before = counts, names = names, cast = cast }
 end
 
 -- which item was disenchanted: the one with the target's name, or else the one that is gone from the bags
@@ -186,20 +187,23 @@ events:SetScript("OnEvent", function(self, event, ...)
 			end
 		end
 	elseif event == "UNIT_SPELLCAST_SENT" then
-		local _, target, _, spellID = ...
+		local _, target, cast, spellID = ...
 		if IsDisenchant(spellID) then
 			Debug("disenchant sent, target:", target or "?")
-			NewPending(target)
+			if pending and pending.mats then TryRecord() end -- the last one is still waiting for its bags: try it now
+			NewPending(target, cast)
 		end
 	elseif event == "UNIT_SPELLCAST_START" then
-		local _, _, spellID = ...
+		local _, cast, spellID = ...
 		if IsDisenchant(spellID) and not (pending and GetTime() - pending.time < 2) then
 			Debug("disenchant started (not seen being sent)")
-			NewPending(nil)
+			NewPending(nil, cast)
 		end
 	elseif event == "UNIT_SPELLCAST_INTERRUPTED" or event == "UNIT_SPELLCAST_FAILED" then
-		local _, _, spellID = ...
-		if IsDisenchant(spellID) and pending and not pending.mats then
+		-- only when it is THIS cast that stopped: Disenchant pressed again during the cast also
+		-- fails ("Another action is in progress"), while the first one goes on
+		local _, cast, spellID = ...
+		if IsDisenchant(spellID) and pending and not pending.mats and (not pending.cast or cast == pending.cast) then
 			Debug("disenchant stopped")
 			pending = nil
 		end
