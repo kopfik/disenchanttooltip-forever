@@ -81,6 +81,18 @@ A disenchant may therefore not be recorded when:
 
 Nothing is recorded wrongly in these cases, it is just skipped. Loot from mobs and chests is never mistaken for a disenchant.
 
+## New version notice
+
+When someone in your guild has a newer DisenchantTooltip than you, you get one line in the chat, once per session:
+
+```
+DisenchantTooltip: a newer version 0.3 is out (you have 0.2). Download it from https://github.com/kopfik/disenchanttooltip-forever
+```
+
+How it works: after login, DisenchantTooltip tells its version number to the other copies of DisenchantTooltip in your guild, in a hidden addon message (players do not see these in the chat). Whoever has a newer one tells it back. Nothing is downloaded or installed by itself, the game does not let addons do that. You update the same way as you installed it.
+
+This works only in a guild, and only from this version (0.2) on: older versions do not take part.
+
 ## Questions and problems
 
 **An item shows nothing in its tooltip.**
