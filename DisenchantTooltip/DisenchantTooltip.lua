@@ -54,9 +54,13 @@ local function Snapshot()
 end
 
 -- cast = the cast's GUID: tells this cast from another Disenchant pressed while it runs
+-- prev = the disenchant that was still running: if this new one fails right away (pressed again
+-- during the cast), that one is taken back
 local function NewPending(name, cast)
 	local counts, names = Snapshot()
-	pending = { time = GetTime(), name = name, before = counts, names = names, cast = cast }
+	local prev = pending and not pending.mats and GetTime() - pending.time < WAIT_SECONDS and pending or nil
+	if prev then prev.prev = nil end
+	pending = { time = GetTime(), name = name, before = counts, names = names, cast = cast, prev = prev }
 end
 
 -- which item was disenchanted: the one with the target's name, or else the one that is gone from the bags
@@ -205,7 +209,7 @@ events:SetScript("OnEvent", function(self, event, ...)
 		local _, cast, spellID = ...
 		if IsDisenchant(spellID) and pending and not pending.mats and (not pending.cast or cast == pending.cast) then
 			Debug("disenchant stopped")
-			pending = nil
+			pending = pending.prev -- the one still running, if this was a second press during its cast
 		end
 	elseif event == "LOOT_READY" then
 		OnLoot()
