@@ -1,5 +1,9 @@
 # DisenchantTooltip (WoW Forever)
 
+## Development has ended here. This addon moved to [petynkaddons-forever](https://github.com/kopfik/petynkaddons-forever).
+
+**This repository is no longer updated. Download the current version from https://github.com/kopfik/petynkaddons-forever**
+
 **Remembers what your disenchanted items turned into, and shows it in their tooltip.**
 
 DisenchantTooltip is a World of Warcraft addon for the Forever client. Every time you disenchant an item, it writes down what came out. Later, when you hover over the same item, its tooltip tells you what it will probably turn into:
